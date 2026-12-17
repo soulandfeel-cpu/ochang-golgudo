@@ -116,6 +116,8 @@ const SEED = {"세대다용도실석고퍼티": ["101-2-1", "101-2-2", "101-2-3"
 /* 지하주차장(공용): 지하1층(맨 위) ~ 지하6층, 층마다 한 칸 (2026-12-15 추가) */
 const BPROCS = ["지하실 수성", "지하실 에폭시"];
 SEED["EV홀 천정 석고퍼티"] = SEED["EV홀 천정 석고퍼티"] || [];
+/* 세대 코킹 4공정 (2026-12-17 추가) */
+for (const p of ["세대코킹(세대이질재)", "세대코킹(PD커버,다용도실천장)", "세대코킹(CRC보드 창틀,대피실,방화문)", "세대코킹(공용부문,방화문,세대현관)"]) SEED[p] = SEED[p] || [];
 for (const p of BPROCS) SEED[p] = SEED[p] || [];
 const PROCS = Object.keys(SEED);
 const isB = p => BPROCS.includes(p);
@@ -143,6 +145,24 @@ const STAGES = {
     { id: "b", name: "EV홀 천정 석고퍼티", color: "#5aa9ff", hidden: true },
     { id: "p1", name: "1차 석고퍼티", color: "#ff8a00" },
     { id: "p2", name: "2차 석고퍼티", color: "#1fa045" }
+  ],
+  "세대코킹(세대이질재)": [
+    { id: "b", name: "세대코킹(세대이질재)", color: "#5aa9ff", hidden: true },
+    { id: "c1", name: "1차", color: "#f2d600" },
+    { id: "c2", name: "2차", color: "#ff3d9a" }
+  ],
+  "세대코킹(PD커버,다용도실천장)": [
+    { id: "b", name: "세대코킹(PD커버,다용도실천장)", color: "#5aa9ff", hidden: true },
+    { id: "pd", name: "PD커버", color: "#ff3d9a" },
+    { id: "dy", name: "다용도실천장", color: "#00a3c4" }
+  ],
+  "세대코킹(CRC보드 창틀,대피실,방화문)": [
+    { id: "b", name: "세대코킹(CRC보드 창틀,대피실,방화문)", color: "#5aa9ff", hidden: true },
+    { id: "ok", name: "코킹 완료", color: "#f2d600" }
+  ],
+  "세대코킹(공용부문,방화문,세대현관)": [
+    { id: "b", name: "세대코킹(공용부문,방화문,세대현관)", color: "#5aa9ff", hidden: true },
+    { id: "ok", name: "코킹 완료", color: "#f2d600" }
   ],
   "지하실 수성": [
     { id: "b", name: "지하실 수성", color: "#5aa9ff", hidden: true },
@@ -202,6 +222,24 @@ for (const [p, ids] of Object.entries(FULL_ONCE)) for (const id of ids) {
   const tag = `${p}|${id}|full-20261209`;
   if (st.seeded[tag] || !st.cells[p]) continue;
   const L = layer(p, id); for (const d of DONGS) for (const k of ALL[d]) L[k] = 1;
+  st.seeded[tag] = 1;
+}
+/* 세대코킹 4공정: 종이 골구도 보고 미리 칠한 진행 (2026-12-17, 처음 한 번만) [동, 호(0=전체), [[아래층,위층],...]] */
+const PRESET_1217 = {
+  "세대코킹(세대이질재)": { c1: [[101,[1,2],[[2,30],[36,41]]],[101,[3,4],[[2,30]]],[102,0,[[2,42]]],[103,0,[[2,42]]],[104,0,[[2,48]]],[105,0,[[2,19]]],[106,0,[[2,30]]]] },
+  "세대코킹(PD커버,다용도실천장)": {
+    pd: [[101,0,[[2,30]]],[102,[1,2],[[2,30]]],[102,[3,4],[[2,48]]],[103,0,[[2,48]]],[104,0,[[2,30],[35,48]]],[105,0,[[2,19],[28,31]]],[106,0,[[2,22]]]],
+    dy: [[101,0,[[2,22]]],[102,[1,2],[[2,30]]],[102,[3,4],[[2,35],[37,48]]],[103,0,[[2,35]]],[104,0,[[2,35]]],[106,0,[[2,22]]]]
+  },
+  "세대코킹(CRC보드 창틀,대피실,방화문)": { ok: [[101,[1,2],[[2,5],[9,21],[24,30],[37,41]]],[101,[3,4],[[2,30]]],[102,0,[[2,42]]],[103,0,[[2,42]]],[104,[1],[[2,44]]],[104,[2,3],[[2,43]]],[105,0,[[2,19]]],[106,0,[[2,10]]]] },
+  "세대코킹(공용부문,방화문,세대현관)": { ok: [[101,[1],[[2,9],[12,30],[37,48]]],[101,[2],[[2,9],[11,30],[37,48]]],[101,[3,4],[[2,30]]],[102,0,[[2,48]]],[103,0,[[2,48]]],[104,0,[[2,48]]],[105,0,[[2,31]]],[106,0,[[2,30]]]] }
+};
+for (const [p, pens] of Object.entries(PRESET_1217)) for (const [id, rows] of Object.entries(pens)) {
+  const tag = `${p}|${id}|preset-20261217`;
+  if (st.seeded[tag] || !st.cells[p]) continue;
+  const L = layer(p, id);
+  for (const [d, hos, rs] of rows) for (const k of ALL[d]) { const [, f, h] = k.split("-").map(Number);
+    if ((hos === 0 || hos.includes(h)) && rs.some(([a, b]) => f >= a && f <= b)) L[k] = 1; }
   st.seeded[tag] = 1;
 }
 save();
